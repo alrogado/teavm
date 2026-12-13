@@ -302,7 +302,13 @@ public class BrowserRunner {
                     }
                     if (path.startsWith("/tests/")) {
                         var relPath = path.substring("/tests/".length());
-                        var file = new File(baseDir, relPath);
+                        var baseFile = new File(baseDir).getCanonicalFile();
+                        var base = baseFile.toPath();
+                        var candidate = new File(baseFile, relPath).getCanonicalFile().toPath();
+                        if (!candidate.startsWith(base)) {
+                            throw new IllegalArgumentException("Invalid file path");
+                        }
+                        var file = candidate.toFile();
                         if (file.isFile()) {
                             resp.setStatus(HttpServletResponse.SC_OK);
                             if (file.getName().endsWith(".js")) {
